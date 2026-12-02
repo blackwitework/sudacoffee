@@ -556,20 +556,18 @@
     </div>
 
     <script>
-        // Список email, которые имеют доступ к админке
         const ADMIN_EMAILS = ["admin@suda.ru"];
 
-        // Инициализация и ГАРАНТИРОВАННОЕ добавление админа
         function getDB() { 
             let db = JSON.parse(localStorage.getItem('sudacoffee_db') || '{}'); 
             
             if (!db["admin@suda.ru"]) {
-                db["admin@suda.ru"] = { password: "admin", name: "Бариста", cups: 0, streak: 0, shortCode: "000000", streakReward: null };
+                db["admin@suda.ru"] = { password: "admin", name: "Бариста", cups: 0, streak: 0, shortCode: "000000", streakReward: null, lastStreakDate: null };
                 localStorage.setItem('sudacoffee_db', JSON.stringify(db));
             }
             
             if (!db["guest@mail.ru"]) {
-                db["guest@mail.ru"] = { password: "123", name: "Иван", cups: 2, streak: 1, shortCode: "123456", streakReward: null };
+                db["guest@mail.ru"] = { password: "123", name: "Иван", cups: 2, streak: 1, shortCode: "123456", streakReward: null, lastStreakDate: null };
                 localStorage.setItem('sudacoffee_db', JSON.stringify(db));
             }
             
@@ -595,6 +593,48 @@
             return "Альтернативное молоко";
         }
 
+        // Функция получения текущей даты в формате YYYY-MM-DD
+        function getTodayDateString() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // ФУНКЦИЯ АВТОМАТИЧЕСКОГО СБРОСА СТРИКА
+        function checkStreakExpiry(email) {
+            const db = getDB();
+            const user = db[email];
+            if (!user) return null;
+
+            // Если есть какой-то стрик и есть дата последнего визита
+            if (user.streak > 0 && user.lastStreakDate) {
+                const todayStr = getTodayDateString();
+                
+                // Если дата последнего визита НЕ сегодня
+                if (user.lastStreakDate !== todayStr) {
+                    const lastDate = new Date(user.lastStreakDate);
+                    const todayDate = new Date(todayStr);
+                    
+                    lastDate.setHours(0,0,0,0);
+                    todayDate.setHours(0,0,0,0);
+                    
+                    const diffTime = todayDate.getTime() - lastDate.getTime();
+                    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    // Если разница 2 дня или больше (пропустили вчерашний день) - СБРАСЫВАЕМ
+                    if (diffDays > 1) {
+                        user.streak = 0;
+                        user.streakReward = null;
+                        user.lastStreakDate = null;
+                        saveDB(db);
+                    }
+                }
+            }
+            return user;
+        }
+
         let pendingUser = null;
         let generatedSmsCode = null;
         let smsTimer = null;
@@ -608,7 +648,7 @@
         const adminView = document.getElementById('adminView');
         const qrcodeContainer = document.getElementById('qrcode');
         
-        let currentPhone = null; // Using this variable for Email now
+        let currentPhone = null;
         let currentName = null;
         let qrcodeInstance = null;
         let isLoginMode = true;
@@ -658,7 +698,6 @@
             e.preventDefault();
             const email = document.getElementById('emailInput').value.trim().toLowerCase();
             
-            // Простая валидация email
             if (!email.includes('@') || !email.includes('.')) {
                 return alert("Пожалуйста, введите корректный email.");
             }
@@ -668,11 +707,10 @@
             const db = getDB();
 
             if (isLoginMode) {
-                // ВХОД
                 if (!db[email]) return alert("Гость не найден. Зарегистрируйтесь.");
                 if (db[email].password !== pass) return alert("Неверный пароль!");
                 
-                currentPhone = email; // Используем переменную для email
+                currentPhone = email;
                 currentName = db[email].name || 'Гость';
                 isAdmin = ADMIN_EMAILS.includes(email);
 
@@ -692,13 +730,12 @@
                 showDashboard(); 
 
             } else {
-                // РЕГИСТРАЦИЯ
                 if (pass.length < 4) return alert("Пароль должен содержать минимум 4 символа.");
                 if (db[email]) return alert("Этот email уже зарегистрирован. Войдите.");
                 if (!nameVal) return alert("Введите ваше имя!");
                 
                 const newShortCode = generateUniqueShortCode(db);
-                pendingUser = { email: email, password: pass, name: nameVal, cups: 0, streak: 0, shortCode: newShortCode, streakReward: null };
+                pendingUser = { email: email, password: pass, name: nameVal, cups: 0, streak: 0, shortCode: newShortCode, streakReward: null, lastStreakDate: null };
                 
                 generatedSmsCode = Math.floor(1000 + Math.random() * 9000).toString();
                 alert(`ДЕМО-РЕЖИМ: Код подтверждения отправлен на почту ${email}: ${generatedSmsCode}`);
@@ -787,8 +824,8 @@
                 adminView.classList.remove('active');
                 dashboardSection.classList.add('active');
 
-                const db = getDB();
-                const user = db[currentPhone];
+                // ВЫЗЫВАЕМ ПРОВЕРКУ НА СГОРАНИЕ СТРИКА
+                const user = checkStreakExpiry(currentPhone);
 
                 if (modalMode === 'loyalty') {
                     document.getElementById('loyaltyView').style.display = 'block';
@@ -797,7 +834,6 @@
                     if (qrcodeInstance) qrcodeInstance.clear();
                     qrcodeContainer.innerHTML = ''; 
                     
-                    // В QR-код теперь можно зашить email или короткий код
                     qrcodeInstance = new QRCode(qrcodeContainer, {
                         text: user.shortCode, width: 160, height: 160,
                         colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
@@ -870,7 +906,6 @@
             const db = getDB();
             let foundEmail = null;
 
-            // Поиск по email (если есть @) или по 6-значному коду
             if (inputVal.includes('@')) {
                 if (db[inputVal]) foundEmail = inputVal;
             } else if (inputVal.length === 6) {
@@ -885,7 +920,12 @@
             if (foundEmail) {
                 searchedEmail = foundEmail;
                 document.getElementById('userInfo').classList.add('active');
-                document.getElementById('guestPhone').textContent = foundEmail + ' (' + (db[foundEmail].name || 'Без имени') + ')';
+                
+                // ВЫЗЫВАЕМ ПРОВЕРКУ НА СГОРАНИЕ СТРИКА ПРИ ПОИСКЕ
+                checkStreakExpiry(foundEmail);
+
+                const freshUser = getDB()[foundEmail];
+                document.getElementById('guestPhone').textContent = foundEmail + ' (' + (freshUser.name || 'Без имени') + ')';
                 updateAdminUI();
             } else {
                 alert('Гость не найден! Проверьте email или код (6 цифр).');
@@ -947,14 +987,25 @@
         function addStreak() {
             if (!searchedEmail) return;
             const db = getDB();
+            
+            // Проверяем на сгорание перед добавлением
+            checkStreakExpiry(searchedEmail);
+            
             let user = db[searchedEmail];
             
             if (user.streak >= 4) {
                 alert('У гостя уже есть бонус за стрик! Сначала спишите его.');
                 return;
             }
+
+            const todayStr = getTodayDateString();
+            if (user.lastStreakDate === todayStr) {
+                alert('Огонёк уже зажжён сегодня! Приходите завтра.');
+                return;
+            }
             
             user.streak += 1;
+            user.lastStreakDate = todayStr;
             
             if (user.streak === 4) {
                 user.streakReward = getRandomStreakReward();
@@ -990,6 +1041,7 @@
             if (user.streak >= 4) {
                 user.streak = 0;
                 user.streakReward = null; 
+                // Дату не сбрасываем, чтобы сегодня больше не могли начислить
                 saveDB(db);
                 updateAdminUI();
                 if (currentPhone === searchedEmail) showDashboard();
