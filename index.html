@@ -449,7 +449,7 @@
                 </div>
                 <form id="loginForm" onsubmit="handleAuth(event)">
                     <div class="input-group">
-                        <input type="tel" id="phoneInput" placeholder="Номер телефона" maxlength="18" required>
+                        <input type="email" id="emailInput" placeholder="Ваш Email" required>
                     </div>
                     <div class="input-group" id="nameGroup" style="display: none;">
                         <input type="text" id="nameInput" placeholder="Как вас зовут?">
@@ -464,8 +464,8 @@
             <div id="smsVerifySection" style="display: none;">
                 <h2 style="margin-bottom: 15px;">Подтверждение</h2>
                 <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
-                    Мы отправили 4-значный код на номер<br>
-                    <b id="verifyPhoneDisplay" style="color: #fff; font-size: 16px;"></b>
+                    Мы отправили 4-значный код на почту<br>
+                    <b id="verifyEmailDisplay" style="color: #fff; font-size: 16px;"></b>
                 </p>
                 <div class="input-group">
                     <input type="text" id="smsCodeInput" placeholder="0000" maxlength="4" style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: bold;">
@@ -524,7 +524,7 @@
             <div id="adminView" class="admin-view">
                 <h2>Панель баристы</h2>
                 <div class="admin-search">
-                    <input type="text" id="searchPhone" placeholder="Номер (11 цифр) или Код (6 цифр)" maxlength="18">
+                    <input type="text" id="searchPhone" placeholder="Email гостя или Код (6 цифр)">
                     <button onclick="findUser()">Найти</button>
                 </div>
                 
@@ -556,22 +556,20 @@
     </div>
 
     <script>
-        // Список номеров, которые имеют доступ к админке
-        const ADMIN_PHONES = ["79990000000"];
+        // Список email, которые имеют доступ к админке
+        const ADMIN_EMAILS = ["admin@suda.ru"];
 
         // Инициализация и ГАРАНТИРОВАННОЕ добавление админа
         function getDB() { 
             let db = JSON.parse(localStorage.getItem('sudacoffee_db') || '{}'); 
             
-            // Если админа нет в базе (например, база старая), принудительно добавляем
-            if (!db["79990000000"]) {
-                db["79990000000"] = { password: "admin", name: "Бариста", cups: 0, streak: 0, shortCode: "000000", streakReward: null };
+            if (!db["admin@suda.ru"]) {
+                db["admin@suda.ru"] = { password: "admin", name: "Бариста", cups: 0, streak: 0, shortCode: "000000", streakReward: null };
                 localStorage.setItem('sudacoffee_db', JSON.stringify(db));
             }
             
-            // Если тестового гостя нет, добавляем его
-            if (!db["79991112233"]) {
-                db["79991112233"] = { password: "123", name: "Иван", cups: 2, streak: 1, shortCode: "123456", streakReward: null };
+            if (!db["guest@mail.ru"]) {
+                db["guest@mail.ru"] = { password: "123", name: "Иван", cups: 2, streak: 1, shortCode: "123456", streakReward: null };
                 localStorage.setItem('sudacoffee_db', JSON.stringify(db));
             }
             
@@ -610,7 +608,7 @@
         const adminView = document.getElementById('adminView');
         const qrcodeContainer = document.getElementById('qrcode');
         
-        let currentPhone = null;
+        let currentPhone = null; // Using this variable for Email now
         let currentName = null;
         let qrcodeInstance = null;
         let isLoginMode = true;
@@ -658,10 +656,11 @@
 
         function handleAuth(e) {
             e.preventDefault();
-            const phone = document.getElementById('phoneInput').value.replace(/\D/g, '');
+            const email = document.getElementById('emailInput').value.trim().toLowerCase();
             
-            if (phone.length !== 11) {
-                return alert("Пожалуйста, введите корректный номер телефона (11 цифр).");
+            // Простая валидация email
+            if (!email.includes('@') || !email.includes('.')) {
+                return alert("Пожалуйста, введите корректный email.");
             }
 
             const pass = document.getElementById('passInput').value;
@@ -670,20 +669,20 @@
 
             if (isLoginMode) {
                 // ВХОД
-                if (!db[phone]) return alert("Гость не найден. Зарегистрируйтесь.");
-                if (db[phone].password !== pass) return alert("Неверный пароль!");
+                if (!db[email]) return alert("Гость не найден. Зарегистрируйтесь.");
+                if (db[email].password !== pass) return alert("Неверный пароль!");
                 
-                currentPhone = phone;
-                currentName = db[phone].name || 'Гость';
-                isAdmin = ADMIN_PHONES.includes(phone);
+                currentPhone = email; // Используем переменную для email
+                currentName = db[email].name || 'Гость';
+                isAdmin = ADMIN_EMAILS.includes(email);
 
                 if (!isAdmin) {
-                    if (!db[phone].shortCode) {
-                        db[phone].shortCode = generateUniqueShortCode(db);
+                    if (!db[email].shortCode) {
+                        db[email].shortCode = generateUniqueShortCode(db);
                         saveDB(db);
                     }
-                    if (db[phone].streak >= 4 && !db[phone].streakReward) {
-                        db[phone].streakReward = getRandomStreakReward();
+                    if (db[email].streak >= 4 && !db[email].streakReward) {
+                        db[email].streakReward = getRandomStreakReward();
                         saveDB(db);
                     }
                 }
@@ -695,17 +694,17 @@
             } else {
                 // РЕГИСТРАЦИЯ
                 if (pass.length < 4) return alert("Пароль должен содержать минимум 4 символа.");
-                if (db[phone]) return alert("Этот номер уже зарегистрирован. Войдите.");
+                if (db[email]) return alert("Этот email уже зарегистрирован. Войдите.");
                 if (!nameVal) return alert("Введите ваше имя!");
                 
                 const newShortCode = generateUniqueShortCode(db);
-                pendingUser = { phone, password: pass, name: nameVal, cups: 0, streak: 0, shortCode: newShortCode, streakReward: null };
+                pendingUser = { email: email, password: pass, name: nameVal, cups: 0, streak: 0, shortCode: newShortCode, streakReward: null };
                 
                 generatedSmsCode = Math.floor(1000 + Math.random() * 9000).toString();
-                alert(`ДЕМО-РЕЖИМ: Ваш код подтверждения: ${generatedSmsCode}`);
+                alert(`ДЕМО-РЕЖИМ: Код подтверждения отправлен на почту ${email}: ${generatedSmsCode}`);
                 
                 authSection.style.display = 'none';
-                document.getElementById('verifyPhoneDisplay').textContent = formatPhone(phone);
+                document.getElementById('verifyEmailDisplay').textContent = email;
                 document.getElementById('smsCodeInput').value = '';
                 smsVerifySection.style.display = 'block';
                 
@@ -717,10 +716,10 @@
             const inputCode = document.getElementById('smsCodeInput').value.trim();
             if (inputCode === generatedSmsCode) {
                 const db = getDB();
-                db[pendingUser.phone] = pendingUser;
+                db[pendingUser.email] = pendingUser;
                 saveDB(db);
                 
-                currentPhone = pendingUser.phone;
+                currentPhone = pendingUser.email;
                 currentName = pendingUser.name;
                 isAdmin = false;
                 
@@ -771,7 +770,7 @@
 
         function resendCode() {
             generatedSmsCode = Math.floor(1000 + Math.random() * 9000).toString();
-            alert(`ДЕМО-РЕЖИМ: Ваш НОВЫЙ код подтверждения: ${generatedSmsCode}`);
+            alert(`ДЕМО-РЕЖИМ: Новый код подтверждения: ${generatedSmsCode}`);
             startSmsTimer();
         }
 
@@ -798,8 +797,9 @@
                     if (qrcodeInstance) qrcodeInstance.clear();
                     qrcodeContainer.innerHTML = ''; 
                     
+                    // В QR-код теперь можно зашить email или короткий код
                     qrcodeInstance = new QRCode(qrcodeContainer, {
-                        text: currentPhone, width: 160, height: 160,
+                        text: user.shortCode, width: 160, height: 160,
                         colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
                     });
 
@@ -841,11 +841,6 @@
             }
         }
 
-        function formatPhone(phone) {
-            if (phone.length === 11) return `+7 ${phone.slice(1,4)} ${phone.slice(4,7)}-${phone.slice(7,9)}-${phone.slice(9,11)}`;
-            return phone;
-        }
-
         function logout() {
             currentPhone = null;
             currentName = null;
@@ -868,38 +863,39 @@
         // ==========================================
         // ЛОГИКА ДЛЯ АДМИНИСТРАТОРА
         // ==========================================
-        let searchedPhone = null;
+        let searchedEmail = null;
 
         function findUser() {
-            const inputVal = document.getElementById('searchPhone').value.trim().replace(/\D/g, '');
+            const inputVal = document.getElementById('searchPhone').value.trim().toLowerCase();
             const db = getDB();
-            let foundPhone = null;
+            let foundEmail = null;
 
-            if (inputVal.length === 11) {
-                if (db[inputVal]) foundPhone = inputVal;
+            // Поиск по email (если есть @) или по 6-значному коду
+            if (inputVal.includes('@')) {
+                if (db[inputVal]) foundEmail = inputVal;
             } else if (inputVal.length === 6) {
-                for (const phone in db) {
-                    if (db[phone].shortCode === inputVal) {
-                        foundPhone = phone;
+                for (const email in db) {
+                    if (db[email].shortCode === inputVal) {
+                        foundEmail = email;
                         break;
                     }
                 }
             }
 
-            if (foundPhone) {
-                searchedPhone = foundPhone;
+            if (foundEmail) {
+                searchedEmail = foundEmail;
                 document.getElementById('userInfo').classList.add('active');
-                document.getElementById('guestPhone').textContent = formatPhone(foundPhone) + ' (' + (db[foundPhone].name || 'Без имени') + ')';
+                document.getElementById('guestPhone').textContent = foundEmail + ' (' + (db[foundEmail].name || 'Без имени') + ')';
                 updateAdminUI();
             } else {
-                alert('Гость не найден! Проверьте номер (11 цифр) или код (6 цифр).');
+                alert('Гость не найден! Проверьте email или код (6 цифр).');
                 document.getElementById('userInfo').classList.remove('active');
             }
         }
 
         function updateAdminUI() {
             const db = getDB();
-            const user = db[searchedPhone];
+            const user = db[searchedEmail];
             document.getElementById('guestCups').textContent = user.cups;
             document.getElementById('guestStreak').textContent = user.streak;
             
@@ -928,9 +924,9 @@
         }
 
         function addCup() {
-            if (!searchedPhone) return;
+            if (!searchedEmail) return;
             const db = getDB();
-            let user = db[searchedPhone];
+            let user = db[searchedEmail];
             
             if (user.cups >= 7) {
                 alert('У гостя уже есть 7 из 7. Сначала спишите бесплатный напиток!');
@@ -945,13 +941,13 @@
             
             saveDB(db);
             updateAdminUI();
-            if (currentPhone === searchedPhone) showDashboard();
+            if (currentPhone === searchedEmail) showDashboard();
         }
 
         function addStreak() {
-            if (!searchedPhone) return;
+            if (!searchedEmail) return;
             const db = getDB();
-            let user = db[searchedPhone];
+            let user = db[searchedEmail];
             
             if (user.streak >= 4) {
                 alert('У гостя уже есть бонус за стрик! Сначала спишите его.');
@@ -967,19 +963,19 @@
             
             saveDB(db);
             updateAdminUI();
-            if (currentPhone === searchedPhone) showDashboard();
+            if (currentPhone === searchedEmail) showDashboard();
         }
 
         function redeemFreeDrink() {
-            if (!searchedPhone) return;
+            if (!searchedEmail) return;
             const db = getDB();
-            let user = db[searchedPhone];
+            let user = db[searchedEmail];
             
             if (user.cups === 7) {
                 user.cups = 0;
                 saveDB(db);
                 updateAdminUI();
-                if (currentPhone === searchedPhone) showDashboard();
+                if (currentPhone === searchedEmail) showDashboard();
                 alert('Бесплатный напиток выдан, чашки обнулены!');
             } else {
                 alert('У гостя нет полного набора чашек.');
@@ -987,16 +983,16 @@
         }
 
         function redeemStreak() {
-            if (!searchedPhone) return;
+            if (!searchedEmail) return;
             const db = getDB();
-            let user = db[searchedPhone];
+            let user = db[searchedEmail];
             
             if (user.streak >= 4) {
                 user.streak = 0;
                 user.streakReward = null; 
                 saveDB(db);
                 updateAdminUI();
-                if (currentPhone === searchedPhone) showDashboard();
+                if (currentPhone === searchedEmail) showDashboard();
                 alert('Бонус за стрик выдан, счетчик огоньков обнулен!');
             } else {
                 alert('У гостя еще нет 4-х дней подряд.');
