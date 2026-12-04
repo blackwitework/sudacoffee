@@ -69,35 +69,15 @@
             padding: 50px; 
             margin-bottom: 100px; 
             border: 1px solid rgba(255,255,255,0.05);
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 50px; 
-            align-items: center;
         }
         .about-content h2 { font-family: 'Montserrat', sans-serif; font-size: clamp(32px, 4vw, 48px); font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
         .about-content h2 span { color: var(--accent); }
-        .about-content p { color: var(--text-muted); font-size: 16px; line-height: 1.7; margin-bottom: 20px; }
+        .about-content p { color: var(--text-muted); font-size: 16px; line-height: 1.7; margin-bottom: 20px; max-width: 900px; /* Ограничиваем ширину текста для удобства чтения */ }
         
-        .about-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 40px; }
+        .about-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 40px; max-width: 600px; }
         .stat-item { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
         .stat-item b { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 900; color: var(--accent); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
         .stat-item span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; line-height: 1.5; }
-        
-        .about-image {
-            background: linear-gradient(135deg, #2a1642 0%, #141414 100%);
-            border-radius: 20px;
-            height: 100%;
-            min-height: 400px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: rgba(255,255,255,0.3);
-            font-size: 14px;
-            font-weight: 600;
-            border: 1px dashed rgba(255,255,255,0.1);
-            text-align: center;
-            padding: 20px;
-        }
 
         /* ===== MENU ===== */
         .section-title { font-family: 'Montserrat', sans-serif; font-size: 40px; font-weight: 900; margin-bottom: 40px; text-transform: uppercase; letter-spacing: -1px; }
@@ -216,10 +196,10 @@
 
         /* ===== АДАПТИВ ===== */
         @media (max-width: 900px) {
-            .location-section, .about-section { grid-template-columns: 1fr; }
-            .map-wrapper, .about-image { height: 300px; min-height: 300px; }
+            .location-section { grid-template-columns: 1fr; }
+            .map-wrapper { height: 300px; }
             .menu-grid { column-count: 1; }
-            .about-section { padding: 30px; gap: 30px;}
+            .about-section { padding: 30px; }
         }
         @media (max-width: 768px) {
             .nav-links { display: none; }
@@ -398,10 +378,6 @@
                         <span>Всегда по пути</span>
                     </div>
                 </div>
-            </div>
-            
-            <div class="about-image">
-                [ Фото: бариста за работой или уютный уголок кофейни ]
             </div>
         </div>
     </section>
@@ -593,7 +569,6 @@
             return "Альтернативное молоко";
         }
 
-        // Функция получения текущей даты в формате YYYY-MM-DD
         function getTodayDateString() {
             const today = new Date();
             const year = today.getFullYear();
@@ -602,17 +577,14 @@
             return `${year}-${month}-${day}`;
         }
 
-        // ФУНКЦИЯ АВТОМАТИЧЕСКОГО СБРОСА СТРИКА
         function checkStreakExpiry(email) {
             const db = getDB();
             const user = db[email];
             if (!user) return null;
 
-            // Если есть какой-то стрик и есть дата последнего визита
             if (user.streak > 0 && user.lastStreakDate) {
                 const todayStr = getTodayDateString();
                 
-                // Если дата последнего визита НЕ сегодня
                 if (user.lastStreakDate !== todayStr) {
                     const lastDate = new Date(user.lastStreakDate);
                     const todayDate = new Date(todayStr);
@@ -623,7 +595,6 @@
                     const diffTime = todayDate.getTime() - lastDate.getTime();
                     const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
                     
-                    // Если разница 2 дня или больше (пропустили вчерашний день) - СБРАСЫВАЕМ
                     if (diffDays > 1) {
                         user.streak = 0;
                         user.streakReward = null;
@@ -824,7 +795,6 @@
                 adminView.classList.remove('active');
                 dashboardSection.classList.add('active');
 
-                // ВЫЗЫВАЕМ ПРОВЕРКУ НА СГОРАНИЕ СТРИКА
                 const user = checkStreakExpiry(currentPhone);
 
                 if (modalMode === 'loyalty') {
@@ -921,7 +891,6 @@
                 searchedEmail = foundEmail;
                 document.getElementById('userInfo').classList.add('active');
                 
-                // ВЫЗЫВАЕМ ПРОВЕРКУ НА СГОРАНИЕ СТРИКА ПРИ ПОИСКЕ
                 checkStreakExpiry(foundEmail);
 
                 const freshUser = getDB()[foundEmail];
@@ -988,7 +957,6 @@
             if (!searchedEmail) return;
             const db = getDB();
             
-            // Проверяем на сгорание перед добавлением
             checkStreakExpiry(searchedEmail);
             
             let user = db[searchedEmail];
@@ -1041,7 +1009,6 @@
             if (user.streak >= 4) {
                 user.streak = 0;
                 user.streakReward = null; 
-                // Дату не сбрасываем, чтобы сегодня больше не могли начислить
                 saveDB(db);
                 updateAdminUI();
                 if (currentPhone === searchedEmail) showDashboard();
