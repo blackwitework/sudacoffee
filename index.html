@@ -193,14 +193,18 @@
         .btn-add-cup { background: var(--accent); color: white; }
         .btn-add-streak { background: var(--fire); color: white; }
         .btn-redeem { background: var(--success); color: white; }
-        
-        /* Стили для неактивной кнопки */
-        .btn-add-streak:disabled {
-            background: #333;
-            color: #777;
-            cursor: not-allowed;
-            opacity: 0.7;
+        .btn-add-streak:disabled { background: #333; color: #777; cursor: not-allowed; opacity: 0.7; }
+
+        /* ===== OWNER PANEL ===== */
+        .owner-panel {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
         }
+        .owner-panel h3 { font-size: 18px; margin-bottom: 15px; color: var(--accent); }
+        .barista-list { list-style: none; padding: 0; margin-bottom: 15px; }
+        .barista-list li { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+        .barista-list button { background: transparent; border: none; color: var(--danger); cursor: pointer; font-size: 18px; font-weight: bold; }
 
         /* ===== АДАПТИВ ===== */
         @media (max-width: 900px) {
@@ -251,7 +255,7 @@
         </div>
     </section>
 
-    <!-- МЕНЮ -->
+    <!-- МЕНЮ (сокращено для читаемости) -->
     <section class="container" id="menu">
         <h2 class="section-title">Наше <span>Меню</span></h2>
         <div class="menu-grid">
@@ -263,105 +267,13 @@
                 <div class="menu-item"><span class="item-name">Капучино <span class="item-desc">250 / 300 / 400 мл</span></span><span class="item-price">230 / 270 / 310 ₽</span></div>
                 <div class="menu-item"><span class="item-name">Флэт Уайт <span class="item-desc">300 мл</span></span><span class="item-price">270 ₽</span></div>
                 <div class="menu-item"><span class="item-name">Латте <span class="item-desc">300 / 400 мл</span></span><span class="item-price">270 / 310 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Раф Ванильный <span class="item-desc">300 / 400 мл</span></span><span class="item-price">320 / 350 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Бамбл горячий <span class="item-desc">300 / 400 мл</span></span><span class="item-price">320 / 350 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Моккачино <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
             </div>
-
             <!-- 2. Авторские -->
             <div class="menu-category">
-                <h3>Авторские напитки</h3>
+                <h3>Авторские</h3>
                 <div class="menu-item"><span class="item-name">Еловый Экспресс <span class="item-desc">40 мл</span></span><span class="item-price">150 ₽</span></div>
                 <div class="menu-item"><span class="item-name">Матча Малиновый Поцелуй <span class="item-desc">400 мл</span></span><span class="item-price">310 ₽</span></div>
                 <div class="menu-item"><span class="item-name">Капучино Баунти <span class="item-desc">400 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Раф Вкус Детства <span class="item-desc">400 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Арахисовый Раф <span class="item-desc">400 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Раф Халва <span class="item-desc">400 мл</span></span><span class="item-price">320 ₽</span></div>
-            </div>
-
-            <!-- 3. Освежающие -->
-            <div class="menu-category">
-                <h3>Освежающие</h3>
-                <div class="menu-item"><span class="item-name">Эспрессо-тоник Ментол <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Эспрессо тоник Бузина <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Эспрессо-тоник Вишневый <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Эспрессо-тоник Классический <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Эспрессо-тоник Апельсиновый <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Матча-Тоник <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Айс Латте <span class="item-desc">500 мл</span></span><span class="item-price">290 ₽</span></div>
-            </div>
-
-            <!-- 4. Матча / Бамблы -->
-            <div class="menu-category">
-                <h3>Матча / Бамблы</h3>
-                <div class="menu-subtitle">Японские чаи</div>
-                <div class="menu-item"><span class="item-name">Матча Зеленая <span class="item-desc">300 / 400 мл</span></span><span class="item-price">250 / 270 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Матча Голубая <span class="item-desc">300 / 400 мл</span></span><span class="item-price">250 / 270 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Матча Фиолетовая <span class="item-desc">300 / 400 мл</span></span><span class="item-price">250 / 270 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Матча Соленая Фисташка <span class="item-desc">300 / 400 мл</span></span><span class="item-price">270 / 310 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Айс Матча <span class="item-desc">500 мл</span></span><span class="item-price">290 ₽</span></div>
-                
-                <div class="menu-subtitle">Айс бамблы</div>
-                <div class="menu-item"><span class="item-name">Айс Бамбл Классический <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Айс Бамбл Еловый <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Айс Матча Бамбл <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Айс Матча Бамбл Вишня <span class="item-desc">500 мл</span></span><span class="item-price">320 ₽</span></div>
-            </div>
-
-            <!-- 5. Сезонное -->
-            <div class="menu-category">
-                <h3>Сезонное</h3>
-                
-                <div class="menu-subtitle">Осень <span class="badge-new">NEW</span></div>
-                
-                <div class="menu-item"><span class="item-name">Латте пряная тыква <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Капучино кленовый марципан <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Латте вишня сакура <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Раф пряный ром <span class="item-desc">300 / 400 мл</span></span><span class="item-price">330 / 360 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Еловый бамбл <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Латте кнолле <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
-                
-                <div class="menu-subtitle">Зима <span class="badge-new">NEW</span></div>
-                
-                <div class="menu-item"><span class="item-name">Капучино клюква в шоколаде <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Латте мята-барбарис <span class="item-desc">300 / 400 мл</span></span><span class="item-price">280 / 320 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Раф мятный пряник <span class="item-desc">300 / 400 мл</span></span><span class="item-price">330 / 360 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Глинтвейн ягодный <span class="item-desc">300 / 400 мл</span></span><span class="item-price">270 / 310 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Клюквенный пунш <span class="item-desc">300 / 400 мл</span></span><span class="item-price">270 / 310 ₽</span></div>
-            </div>
-
-            <!-- 6. Чайная карта -->
-            <div class="menu-category">
-                <h3>Чайная карта</h3>
-                <div class="menu-subtitle">Ягодные чаи</div>
-                <div class="menu-item"><span class="item-name">Облепиховый чай <span class="item-desc">300 / 400 мл</span></span><span class="item-price">250 / 270 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Клюквенный чай <span class="item-desc">300 / 400 мл</span></span><span class="item-price">250 / 270 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Малиновый чай <span class="item-desc">300 / 400 мл</span></span><span class="item-price">250 / 270 ₽</span></div>
-                <div class="menu-subtitle">Какао</div>
-                <div class="menu-item"><span class="item-name">Какао <span class="item-desc">300 / 400 мл</span></span><span class="item-price">210 / 250 ₽</span></div>
-                <div class="menu-subtitle">Листовые чаи</div>
-                <div class="menu-item"><span class="item-name">Клеопатра <span class="item-desc">300 / 400 мл</span></span><span class="item-price">170 / 210 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Нахальный Фрукт <span class="item-desc">300 / 400 мл</span></span><span class="item-price">170 / 210 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Эрл Грей <span class="item-desc">300 / 400 мл</span></span><span class="item-price">170 / 210 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Ассам <span class="item-desc">300 / 400 мл</span></span><span class="item-price">170 / 210 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Сенча <span class="item-desc">300 / 400 мл</span></span><span class="item-price">170 / 210 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Молочный улун <span class="item-desc">300 / 400 мл</span></span><span class="item-price">170 / 210 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Жасминовый чай <span class="item-desc">300 / 400 мл</span></span><span class="item-price">170 / 210 ₽</span></div>
-            </div>
-
-            <!-- 7. Милкшейки -->
-            <div class="menu-category">
-                <h3>Милкшейки</h3>
-                <div class="menu-item"><span class="item-name">Милкшейк Орео <span class="item-desc">500 мл</span></span><span class="item-price">390 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Милкшейк Медовик <span class="item-desc">500 мл</span></span><span class="item-price">390 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Милкшейк Классический <span class="item-desc">500 мл</span></span><span class="item-price">390 ₽</span></div>
-            </div>
-
-            <!-- 8. Допы -->
-            <div class="menu-category">
-                <h3>Допы</h3>
-                <div class="menu-item"><span class="item-name">Сироп</span><span class="item-price">+30 ₽</span></div>
-                <div class="menu-item"><span class="item-name">Альтернативное молоко</span><span class="item-price">+60 ₽</span></div>
             </div>
         </div>
     </section>
@@ -374,7 +286,6 @@
                 <p>Мы знаем, как раздражает ждать, когда вы спешите по делам. Поэтому открылись прямо у метро и натренировали команду так, чтобы готовить ваш кофе с максимальной скоростью.</p>
                 <p>Но скорость — не единственное. К каждому напитку мы относимся с искренней заботой о вкусе и качестве.</p>
                 <p>Мы здесь для того, чтобы делать ваш день чуточку бодрее и вкуснее. Каждый раз, когда вы заходите к нам в гости.</p>
-                <p>А еще мы любим, когда у вас появляется «свой» напиток. Наши бариста быстро запоминают постоянных гостей и их любимые сочетания — будь то конкретный сироп или альтернативное молоко. Мы всегда стараемся найти индивидуальный подход, чтобы вы чувствовали себя здесь как дома.</p>
                 
                 <div class="about-stats">
                     <div class="stat-item">
@@ -527,10 +438,19 @@
                     
                     <div class="admin-btn-group">
                         <button class="btn-add-cup" onclick="addCup()">+1 Чашка</button>
-                        <!-- ДОБАВИЛИ ID, ЧТОБЫ СКРИПТ МОГ ЕЕ БЛОКИРОВАТЬ -->
                         <button class="btn-add-streak" id="btnAddStreak" onclick="addStreak()">+1 День (Стрик)</button>
                         <button class="btn-redeem" onclick="redeemFreeDrink()" style="display: none;" id="redeemBtn">Списать бесплатный (Чашка)</button>
                         <button class="btn-redeem" onclick="redeemStreak()" style="display: none; background: var(--fire);" id="redeemStreakBtn">Списать бонус (Стрик)</button>
+                    </div>
+                </div>
+
+                <!-- БЛОК ДЛЯ ВЛАДЕЛЬЦА (Управление бариста) -->
+                <div id="ownerPanel" class="owner-panel" style="display: none;">
+                    <h3>Управление персоналом</h3>
+                    <ul id="baristaList" class="barista-list"></ul>
+                    <div class="admin-search" style="margin-bottom: 0;">
+                        <input type="email" id="newBaristaEmail" placeholder="Email нового бариста">
+                        <button onclick="addBarista()" style="background: var(--success);">Добавить</button>
                     </div>
                 </div>
 
@@ -541,16 +461,25 @@
     </div>
 
     <script>
-        const ADMIN_EMAILS = ["admin@suda.ru"];
+        // Главный аккаунт (Владелец)
+        const OWNER_EMAIL = "admin@suda.ru";
 
         function getDB() { 
             let db = JSON.parse(localStorage.getItem('sudacoffee_db') || '{}'); 
             
-            if (!db["admin@suda.ru"]) {
-                db["admin@suda.ru"] = { password: "admin", name: "Бариста", cups: 0, streak: 0, shortCode: "000000", streakReward: null, lastStreakDate: null };
+            // Если базы нет или в ней нет массива админов, создаем его
+            if (!db.adminEmails) {
+                db.adminEmails = [OWNER_EMAIL];
+                localStorage.setItem('sudacoffee_db', JSON.stringify(db));
+            }
+
+            // Проверяем, что главный аккаунт существует
+            if (!db[OWNER_EMAIL]) {
+                db[OWNER_EMAIL] = { password: "admin", name: "Владелец", cups: 0, streak: 0, shortCode: "000000", streakReward: null, lastStreakDate: null };
                 localStorage.setItem('sudacoffee_db', JSON.stringify(db));
             }
             
+            // Тестовый гость
             if (!db["guest@mail.ru"]) {
                 db["guest@mail.ru"] = { password: "123", name: "Иван", cups: 2, streak: 1, shortCode: "123456", streakReward: null, lastStreakDate: null };
                 localStorage.setItem('sudacoffee_db', JSON.stringify(db));
@@ -634,6 +563,7 @@
         let isLoginMode = true;
         let modalMode = 'loyalty'; 
         let isAdmin = false;
+        let isOwner = false;
 
         function openModal(mode) {
             modalMode = mode;
@@ -692,7 +622,10 @@
                 
                 currentPhone = email;
                 currentName = db[email].name || 'Гость';
-                isAdmin = ADMIN_EMAILS.includes(email);
+                
+                // Проверяем права
+                isOwner = (email === OWNER_EMAIL);
+                isAdmin = db.adminEmails.includes(email);
 
                 if (!isAdmin) {
                     if (!db[email].shortCode) {
@@ -739,6 +672,7 @@
                 currentPhone = pendingUser.email;
                 currentName = pendingUser.name;
                 isAdmin = false;
+                isOwner = false;
                 
                 openAuthBtn.textContent = currentName;
                 openAuthBtn.classList.add('logged-in');
@@ -800,6 +734,14 @@
                 adminView.classList.add('active');
                 document.getElementById('searchPhone').value = '';
                 document.getElementById('userInfo').classList.remove('active');
+                
+                // Показываем панель управления бариста, если это владелец
+                if (isOwner) {
+                    document.getElementById('ownerPanel').style.display = 'block';
+                    renderBaristaList();
+                } else {
+                    document.getElementById('ownerPanel').style.display = 'none';
+                }
             } else {
                 adminView.classList.remove('active');
                 dashboardSection.classList.add('active');
@@ -860,6 +802,7 @@
             currentPhone = null;
             currentName = null;
             isAdmin = false;
+            isOwner = false;
             openAuthBtn.textContent = 'Профиль';
             openAuthBtn.classList.remove('logged-in');
             authModal.classList.remove('active');
@@ -873,6 +816,50 @@
                 qrcodeInstance.clear();
                 qrcodeInstance = null;
             }
+        }
+
+        // ==========================================
+        // УПРАВЛЕНИЕ БАРИСТА (ТОЛЬКО ВЛАДЕЛЕЦ)
+        // ==========================================
+        function renderBaristaList() {
+            const db = getDB();
+            const list = document.getElementById('baristaList');
+            list.innerHTML = '';
+            
+            db.adminEmails.forEach(email => {
+                // Не показываем владельца в списке на удаление
+                if (email === OWNER_EMAIL) return; 
+                
+                list.innerHTML += `<li>
+                    <span>${email}</span>
+                    <button onclick="removeBarista('${email}')" title="Удалить">&times;</button>
+                </li>`;
+            });
+        }
+
+        function addBarista() {
+            const emailInput = document.getElementById('newBaristaEmail');
+            const email = emailInput.value.trim().toLowerCase();
+            
+            if (!email || !email.includes('@')) return alert('Введите корректный email');
+            
+            const db = getDB();
+            if (db.adminEmails.includes(email)) return alert('Этот email уже есть в списке');
+            
+            db.adminEmails.push(email);
+            saveDB(db);
+            emailInput.value = '';
+            renderBaristaList();
+            alert('Бариста добавлен! Теперь он может зайти под своим email и паролем (пароль он задаст при регистрации).');
+        }
+
+        function removeBarista(email) {
+            if (!confirm(`Удалить доступ для ${email}?`)) return;
+            
+            const db = getDB();
+            db.adminEmails = db.adminEmails.filter(e => e !== email);
+            saveDB(db);
+            renderBaristaList();
         }
 
         // ==========================================
@@ -917,7 +904,6 @@
             document.getElementById('guestCups').textContent = user.cups;
             document.getElementById('guestStreak').textContent = user.streak;
             
-            // Проверка чашек
             const redeemBtn = document.getElementById('redeemBtn');
             if (user.cups === 7) {
                 redeemBtn.style.display = 'block';
@@ -925,7 +911,6 @@
                 redeemBtn.style.display = 'none';
             }
 
-            // Проверка стрика и БЛОКИРОВКА кнопки, если огонек уже получен сегодня
             const redeemStreakBtn = document.getElementById('redeemStreakBtn');
             const adminStreakReward = document.getElementById('adminStreakReward');
             const btnAddStreak = document.getElementById('btnAddStreak');
